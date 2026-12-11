@@ -277,6 +277,40 @@
       background:linear-gradient(135deg,var(--green) 0%,var(--cyan) 100%);
       -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
     }
+    /* ── Finale (last step): only the orb, grown 25%, plus the CTA ── */
+    #orb-wrap { transition:transform 1.6s cubic-bezier(.2,.7,.2,1); transform-origin:50% 7vh; }
+    body.finale #orb-wrap { transform:translate(-50%,-4vh) scale(1.25); }
+    body.finale #lines-svg,
+    body.finale .backend-node, body.finale .method-node, body.finale .col-label,
+    body.finale #header, body.finale #scene-label, body.finale #partner-boundary,
+    body.finale #context-panel, body.finale #compose-callout, body.finale .contract,
+    body.finale #trusted-partner,
+    body.finale #step-caption, body.finale #step-indicator {
+      opacity:0 !important; transition:opacity 1s ease !important;
+    }
+    #lines-svg { transition:opacity 1s ease; }
+    #orb-cta {
+      font-family:'Lato',sans-serif; font-size:1.1vw; letter-spacing:0.15vw;
+      color:var(--text-dim); margin-top:2vh; white-space:nowrap;
+      opacity:0; transition:opacity 0.4s ease;
+    }
+    #orb-cta a { color:var(--green); text-decoration:none; font-weight:700; pointer-events:auto; }
+    body.finale #orb-cta { opacity:1; transition:opacity 1s ease 1.2s; }
+    #start-over {
+      position:absolute; bottom:7vh; left:50%; transform:translateX(-50%);
+      font-family:'Lato',sans-serif; font-size:0.85vw; font-weight:700;
+      letter-spacing:0.25vw; text-transform:uppercase;
+      color:var(--text-dim); background:transparent; cursor:pointer;
+      border:1px solid rgba(255,255,255,0.18); border-radius:2vw;
+      padding:0.9vh 1.6vw;
+      opacity:0; visibility:hidden; pointer-events:none;
+      transition:opacity 0.4s ease, visibility 0s 0.4s, color 0.3s, border-color 0.3s;
+    }
+    #start-over:hover { color:var(--green); border-color:var(--green); }
+    body.finale #start-over {
+      opacity:1; visibility:visible; pointer-events:auto;
+      transition:opacity 1s ease 2s, visibility 0s 2s, color 0.3s, border-color 0.3s;
+    }
     #orb-label p {
       font-size:0.7vw; color:var(--text-dim);
       letter-spacing:0.3vw; text-transform:uppercase; margin-top:0.4vh;
@@ -293,19 +327,113 @@
     }
     #compose-callout.show { opacity:1; }
     #compose-callout h4 {
-      font-family:'Lato',sans-serif; font-size:0.9vw; font-weight:700;
+      font-family:'Lato',sans-serif; font-size:1.2vw; font-weight:700;
       color:var(--green); letter-spacing:0.15vw; text-transform:uppercase;
     }
     #compose-callout p {
-      font-size:0.7vw; color:rgba(180,230,180,0.70); margin-top:0.5vh;
+      font-size:0.95vw; color:rgba(180,230,180,0.80); margin-top:0.6vh;
     }
+
+    /* ── Scenario label ── */
+    #scene-label {
+      position:absolute; top:13vh; left:50%; transform:translateX(-50%);
+      font-family:'Lato',sans-serif; font-size:0.95vw; font-weight:700;
+      letter-spacing:0.2vw; text-transform:uppercase; white-space:nowrap;
+      color:#fff; padding:0.5vh 1.2vw; border-radius:2vw;
+      border:1px solid rgba(255,255,255,0.2); background:rgba(255,255,255,0.05);
+      opacity:0; transition:opacity 0.3s ease;
+    }
+    #scene-label.show { opacity:1; }
+
+    /* ── Partner boundary (scenario 3) ── */
+    #partner-boundary {
+      position:absolute; left:30.5vw; top:16vh; height:64vh;
+      border-left:2px dashed rgba(245,184,75,0.75);
+      opacity:0; transition:opacity 0.8s ease;
+    }
+    #partner-boundary.show { opacity:1; }
+    #partner-boundary span {
+      position:absolute; left:0.8vw; top:3.5vh;
+      font-family:'Lato',sans-serif; font-size:0.8vw; font-weight:700;
+      letter-spacing:0.2vw; text-transform:uppercase; white-space:nowrap;
+      color:#f5b84b;
+    }
+
+    /* ── Shared contract (SM Profile) icons, scenario 3 ──
+       left:26.2vw + width:2.6vw → right edge 28.8vw (CONTRACT_X in JS).
+       translateY(-1.7vw) = half the icon height, so the icon centre sits on the node centre. */
+    .contract {
+      position:absolute; left:26.2vw; width:2.6vw;
+      display:flex; flex-direction:column; align-items:center;
+      opacity:0; transform:translateY(-1.7vw) scale(0.8);
+      transition:opacity 0.6s ease, transform 0.6s ease;
+    }
+    .contract.show { opacity:1; transform:translateY(-1.7vw) scale(1); }
+    .contract svg {
+      width:2.6vw; height:3.4vw; overflow:visible;
+      filter:drop-shadow(0 0 0.6vw var(--cyan-glow));
+    }
+    .contract span {
+      margin-top:0.6vh; white-space:nowrap; text-align:center; line-height:1.25;
+      font-family:'Lato',sans-serif; font-size:0.62vw; font-weight:700;
+      letter-spacing:0.08vw; text-transform:uppercase; color:var(--cyan);
+    }
+
+    /* ── Trusted Partner (scenario 3) — between orb and methods ──
+       left:57.5vw + width:10vw → 57.5..67.5vw (TRUST_X1/X2 in JS); centred on orb y (48vh) */
+    #trusted-partner {
+      position:absolute; left:57.5vw; top:48vh; width:10vw;
+      transform:translateY(-50%) scale(0.9);
+      display:flex; flex-direction:column; align-items:center; gap:0.4vh;
+      padding:1.2vh 0.6vw; border-radius:1vw; text-align:center;
+      background:rgba(245,184,75,0.08); border:1px solid rgba(245,184,75,0.8);
+      box-shadow:0 0 1vw rgba(245,184,75,0.35), inset 0 0 0.8vw rgba(245,184,75,0.06);
+      opacity:0; transition:opacity 0.6s ease, transform 0.6s ease;
+    }
+    #trusted-partner.show { opacity:1; transform:translateY(-50%) scale(1); }
+    #trusted-partner .tp-icon { font-size:1.8vw; line-height:1; }
+    #trusted-partner h3 {
+      font-family:'Lato',sans-serif; font-size:1.05vw; font-weight:700;
+      color:#f5b84b; letter-spacing:0.03vw; white-space:nowrap;
+    }
+    #trusted-partner p { font-size:0.7vw; color:var(--text-dim); white-space:nowrap; }
+
+    /* ── Context panel (scenarios 2 & 3) ── */
+    #context-panel {
+      position:absolute; top:65vh; left:50%; transform:translateX(-50%);
+      text-align:center; opacity:0; transition:opacity 0.6s ease;
+    }
+    #context-panel.show { opacity:1; }
+    #ctx-title {
+      font-family:'Lato',sans-serif; font-size:0.9vw; font-weight:700;
+      letter-spacing:0.25vw; text-transform:uppercase; color:var(--green);
+      margin-bottom:1.2vh;
+    }
+    .ctx-chain { display:flex; justify-content:center; align-items:center; gap:0.7vw; }
+    .ctx-chip {
+      padding:0.9vh 1vw; border-radius:0.7vw; text-align:left; white-space:nowrap;
+      background:var(--cyan-dim); border:1px solid var(--cyan);
+      box-shadow:0 0 0.8vw var(--cyan-glow);
+      opacity:0; transform:translateY(0.8vh);
+      transition:opacity 0.5s ease, transform 0.5s ease;
+    }
+    .ctx-chip b {
+      display:block; font-family:'Lato',sans-serif; font-size:1.15vw; color:#fff;
+    }
+    .ctx-chip span { display:block; font-size:0.75vw; color:var(--text-dim); margin-top:0.2vh; }
+    .ctx-link {
+      font-size:1.4vw; color:var(--cyan); opacity:0; transition:opacity 0.5s ease;
+    }
+    .ctx-chip.on, .ctx-link.on { opacity:1; transform:none; }
+    #ctx-note { font-size:0.85vw; color:rgba(180,230,180,0.75); margin-top:1.2vh; }
 
     /* ── Step Caption ── */
     #step-caption {
       position:absolute; bottom:8vh; left:50%; transform:translateX(-50%);
       font-family:'Josefin Sans',sans-serif;
       font-size:1.1vw; letter-spacing:0.2vw; text-transform:uppercase;
-      color:rgba(255,255,255,0.4); white-space:normal; text-align:center; max-width:80vw;
+      color:rgba(255,255,255,0.4); white-space:normal; text-align:center;
+      width:max-content; max-width:80vw;
       opacity:0; transition:opacity 0.5s ease;
     }
     #step-caption.show { opacity:1; }
@@ -400,7 +528,7 @@
       .backend-main       { gap:0.6vw; }
 
       #header h1          { font-size:max(3.6vw,18px); }
-      #header p           { font-size:max(1vw,10px); }
+      #header p           { display:none; }  /* no room beside the scenario label; i3X is well known now */
       .backend-icon       { width:max(4vw,24px); height:max(4vw,24px);
                             min-width:max(4vw,24px); font-size:max(2vw,13px); }
       .backend-text h3    { font-size:max(1.5vw,12px); }
@@ -412,8 +540,21 @@
       .method-text p      { font-size:max(0.85vw,9px); }
       #orb-label h2       { font-size:max(2vw,15px); }
       #orb-label p        { font-size:max(0.7vw,8px); }
+      #orb-cta            { font-size:max(1.1vw,11px); }
+      #start-over         { font-size:max(0.85vw,10px); }
       #compose-callout h4 { font-size:max(0.9vw,11px); }
-      #compose-callout p  { font-size:max(0.7vw,9px); }
+      #compose-callout p  { font-size:max(0.95vw,9px); }
+      #scene-label        { font-size:max(0.95vw,9px); top:11vh; }
+      #partner-boundary span { font-size:max(0.8vw,8px); }
+      #ctx-title          { font-size:max(0.9vw,9px); }
+      .contract span      { font-size:max(0.62vw,7px); }
+      #trusted-partner h3 { font-size:max(1.05vw,10px); }
+      #trusted-partner p  { font-size:max(0.7vw,8px); }
+      #trusted-partner .tp-icon { font-size:max(1.8vw,14px); }
+      .ctx-chip b         { font-size:max(1.15vw,11px); }
+      .ctx-chip span      { font-size:max(0.75vw,8px); }
+      .ctx-link           { font-size:max(1.4vw,12px); }
+      #ctx-note           { font-size:max(0.85vw,9px); }
       #step-caption       { font-size:max(1.1vw,10px); bottom:13vh; }
       #step-hint          { font-size:max(0.6vw,9px); }
       .step-dot           { width:max(0.45vw,5px); height:max(0.45vw,5px); }
@@ -442,7 +583,7 @@
 <div id="app">
   <div id="header">
     <h1>i3X API</h1>
-    <p>Industrial Information Interface eXchange</p>
+    <p>Industrial Information Interoperability eXchange</p>
   </div>
 
   <div class="col-label" id="label-backends">Data Sources</div>
@@ -520,7 +661,17 @@
       <h2>i3X</h2>
       <p>Open API Standard</p>
     </div>
+    <p id="orb-cta">Learn more at <a href="https://www.i3x.dev">www.i3x.dev</a></p>
   </div>
+
+  <!-- ── Trusted Partner (scenario 3) ── -->
+  <div id="trusted-partner">
+    <div class="tp-icon">🛡️</div>
+    <h3>Trusted Partner</h3>
+    <p>Identity · Trust · Access</p>
+  </div>
+
+  <button id="start-over" type="button">Start Over</button>
 
   <!-- ── Method Nodes (RIGHT) ──
        tops: 18,31,44,57,70 vh → centers: 23.5,36.5,49.5,62.5,75.5 vh -->
@@ -546,10 +697,23 @@
     <div class="method-icon">✏️</div>
   </div>
 
-  <!-- ── Compose Callout (positive) ── -->
+  <!-- ── Scenario label (under header) ── -->
+  <div id="scene-label"></div>
+
+  <!-- ── Partner boundary (scenario 3) ── -->
+  <div id="partner-boundary"><span>Partner boundary</span></div>
+
+  <!-- ── Context panel below the orb (scenarios 2 & 3) ── -->
+  <div id="context-panel">
+    <h4 id="ctx-title"></h4>
+    <div class="ctx-chain" id="ctx-chain"></div>
+    <p id="ctx-note"></p>
+  </div>
+
+  <!-- ── Closing callout (final step) ── -->
   <div id="compose-callout">
-    <h4>✓ Composable by Design</h4>
-    <p>Specialized sources combine through i3X to deliver complete, unified coverage</p>
+    <h4><span style="text-transform:none">i3X</span> 1.0 · Released June 2026</h4>
+    <p>65+ vendors adopting · An international working group is building the next version</p>
   </div>
 
   <div id="step-caption"></div>
@@ -623,7 +787,10 @@ function computeLayout() {
     update:    { x: MX, y: H * 0.755 },
   };
 
-  return { W, H, ORB, ORB_R, METHODS, BACKENDS };
+  // Trusted Partner box edges (scenario 3) — match #trusted-partner CSS
+  const TRUST = { x1: W * 0.575, x2: W * 0.675, y: ORB.y };
+
+  return { W, H, ORB, ORB_R, METHODS, BACKENDS, TRUST };
 }
 
 // ── SVG helpers ──────────────────────────────────────────
@@ -671,6 +838,10 @@ function makeParticle(pathId, color, filterId, dur, delay, r) {
 // ── Base lines (dim rails + ambient particles) ────────────
 
 const backendGroups = {};
+const contractGroups = {};  // scenario 3: lines that start at the shared-contract icons
+const CONTRACT_X = 0.288;
+const trustGroups = {};      // scenario 3: orb → Trusted Partner → methods
+const TRUST_METHODS = ['explore','query','history','subscribe'];  // Update is dimmed in scenario 3    // contract icon right edge (vw fraction) — matches .contract CSS
 const methodGroups  = {};
 
 function buildSVG() {
@@ -702,6 +873,27 @@ function buildSVG() {
     backendGroups[bKey] = g;
   });
 
+  // Contract → Orb (scenario 3): same look, but starting at the shared contract
+  ['mqtt','mock','opcua'].forEach(bKey => {
+    const g = document.createElementNS(SVG_NS, 'g');
+    g.id = `cg-${bKey}`;
+    g.style.opacity = '0';
+    g.style.transition = 'opacity 1s ease';
+
+    const d   = cubic(L.W * CONTRACT_X, BACKENDS[bKey].y, ORB.x - ORB_R, ORB.y);
+    const pid = `cp-${bKey}`;
+
+    g.appendChild(makeRail(d, '#02bbee', 0.13, false));
+    g.appendChild(makeHidden(pid, d));
+    [2.3, 2.9].forEach((spd, i) => {
+      g.appendChild(makeParticle(pid, '#22ddff', 'glow-cyan', spd,
+        i * (spd / 2) + Math.random() * 0.4, pR));
+    });
+
+    svgEl.appendChild(g);
+    contractGroups[bKey] = g;
+  });
+
   // Orb → Methods (all solid green)
   Object.entries(METHODS).forEach(([mKey, mPt]) => {
     const g = document.createElementNS(SVG_NS, 'g');
@@ -720,6 +912,26 @@ function buildSVG() {
 
     svgEl.appendChild(g);
     methodGroups[mKey] = g;
+  });
+
+  // Scenario 3: orb → Trusted Partner (trunk), then Trusted Partner → each method
+  const { TRUST } = L;
+  const trustPaths = { trunk: `M ${ORB.x + ORB_R} ${ORB.y} L ${TRUST.x1} ${TRUST.y}` };
+  TRUST_METHODS.forEach(m =>
+    trustPaths[m] = cubic(TRUST.x2, TRUST.y, METHODS[m].x, METHODS[m].y, 0.5));
+  Object.entries(trustPaths).forEach(([key, d]) => {
+    const g = document.createElementNS(SVG_NS, 'g');
+    g.id = `tg-${key}`;
+    g.style.opacity = '0';
+    g.style.transition = 'opacity 1s ease';
+    const pid = `tp-${key}`;
+    g.appendChild(makeRail(d, '#00c40a', 0.11, false));
+    g.appendChild(makeHidden(pid, d));
+    const speeds = key === 'trunk' ? [1.2, 1.5, 1.8, 2.1] : [1.6, 2.1];
+    speeds.forEach((spd, i) =>
+      g.appendChild(makeParticle(pid, '#44ff88', 'glow-green', spd, i * (spd / speeds.length), pR)));
+    svgEl.appendChild(g);
+    trustGroups[key] = g;
   });
 }
 
@@ -778,46 +990,44 @@ const CAPTIONS = [
   'MQTT delivers Subscribe & Update — other methods need additional sources',
   'Add a historian and History unlocks too',
   'Each new source unlocks more of the API',
-  'Real implementations are being built now',
+  'Each system holds different data — i3X links it into one model',
+  'Across company boundaries, partners share only what they choose',
+  'One API — from a single line to the whole supply chain',
+  '',
 ];
 
-// Step 6: proprietary product definitions
+// Scenario names shown in the pill under the header (match the deck titles)
+const SCENES = {
+  1: 'Scenario 1 · Functional partitioning',
+  2: 'Scenario 2 · Data distribution',
+  3: 'Scenario 3 · Supply chain distribution',
+};
+
+// ── Timers ───────────────────────────────────────────────
+// Every delayed action in a step goes through later(). advance()/retreat()
+// call flushPending() first, which runs the previous step's outstanding
+// actions immediately — so a fast click finishes the old step instead of
+// letting its timers overwrite the new one.
+let pending = [];
+function later(fn, ms) {
+  const t = { fn, due: performance.now() + ms };
+  t.id = setTimeout(() => { pending = pending.filter(p => p !== t); fn(); }, ms);
+  pending.push(t);
+}
+function flushPending() {
+  while (pending.length) {
+    pending.sort((a, b) => a.due - b.due);
+    const t = pending.shift();
+    clearTimeout(t.id);
+    t.fn();
+  }
+}
+
+// ── Node content ─────────────────────────────────────────
 const IMG = s => `<img src="${s}" style="width:max(2.6vw,18px);height:max(2.6vw,18px);object-fit:contain;border-radius:0.3vw;">`;
-
-const PRODUCTS = [
-  {
-    nodeId:  'b-mqtt',
-    tagsId:  'tags-mqtt',
-    icon:    IMG('favicon-highbyte.png'),
-    name:    'HighByte',
-    desc:    'Industrial data ops · OT/IT bridge',
-    tags:    ['data integration', 'OT/IT bridge', 'MQTT'],
-  },
-  {
-    nodeId:  'b-mock',
-    tagsId:  'tags-mock',
-    icon:    IMG('favicon-inductive.png'),
-    name:    'Ignition',
-    desc:    'SCADA and IIOT integration platform',
-    tags:    ['SCADA', 'historians', 'HMI'],
-  },
-  {
-    nodeId:  'b-opcua',
-    tagsId:  'tags-opcua',
-    icon:    IMG('favicon-timebase.ico'),
-    name:    'Flow Timebase',
-    desc:    'Industrial time-series · IIoT data store',
-    tags:    ['time-series', 'industrial IoT', 'edge'],
-  },
-  {
-    nodeId:  'b-custom',
-    tagsId:  'tags-custom',
-    icon:    IMG('favicon-postgres.ico'),
-    name:    'PostgreSQL',
-    desc:    'Relational database · Open source',
-    tags:    ['relational', 'open source', 'SQL'],
-  },
-];
+const tagsHTML = list => list.map(t => typeof t === 'string'
+  ? `<span class="spec-tag">${t}</span>`
+  : `<span class="spec-tag ${t.cls}">${t.t}</span>`).join('');
 
 // Intermediate names used in step 5 (compose step) — also needed for UNDO[6]
 const STEP5_NODES = {
@@ -825,29 +1035,103 @@ const STEP5_NODES = {
   custom: { name: 'Streaming Adapter', desc: 'Real-time data bridge · Edge connectivity', icon: IMG('favicon-litmus.ico') },
 };
 
-function swapBackend(product, delay) {
-  setTimeout(() => {
-    const node = document.getElementById(product.nodeId);
+// Scenario 2: same site, different systems (hybrid — MQTT stays as the live source)
+const SCENE2_NODES = {
+  mock:   { icon: '🗄️', name: 'Historian',  desc: 'Process data values',        tags: tagsHTML(['maps PLC schemas']) },
+  opcua:  { icon: '🏭', name: 'MES',        desc: 'Orders and jobs',            tags: tagsHTML(['links events to raw data']) },
+  custom: { icon: '🔧', name: 'EAM System', desc: 'Asset data and maintenance', tags: tagsHTML(['links topology & status']) },
+};
+
+// Scenario 3: partners across an organizational boundary (custom slot is hidden)
+const shared = (...t) => tagsHTML(t.map(x => ({ t: x, cls: 'active' })));
+const SCENE3_NODES = {
+  mqtt:  { icon: '🏢', name: 'Supplier A', desc: 'Everything else stays private', tags: shared('inventory', 'lead times') },
+  mock:  { icon: '🏢', name: 'Supplier B', desc: 'Everything else stays private', tags: shared('quality', 'shipments') },
+  opcua: { icon: '🏢', name: 'Supplier C', desc: 'Everything else stays private', tags: shared('capacity', 'status') },
+};
+
+// Content each node shows at the end of step 5
+function step5Content(key) {
+  const o = originalBackends[key], s5 = STEP5_NODES[key];
+  return { icon: s5 ? s5.icon : o.icon, name: s5 ? s5.name : o.title,
+           desc: s5 ? s5.desc : o.desc, tags: o.tagsHTML };
+}
+function originalContent(key) {
+  const o = originalBackends[key];
+  return { icon: o.icon, name: o.title, desc: o.desc, tags: o.tagsHTML };
+}
+
+function setNode(key, c) {
+  const node = document.getElementById(`b-${key}`);
+  node.querySelector('.backend-icon').innerHTML      = c.icon;
+  node.querySelector('.backend-text h3').textContent = c.name;
+  node.querySelector('.backend-text p').textContent  = c.desc;
+  node.querySelector('.spec-tags').innerHTML         = c.tags;
+}
+
+function swapNode(key, c, delay = 0) {
+  later(() => {
+    const node = document.getElementById(`b-${key}`);
     node.classList.add('swapping');
-
-    setTimeout(() => {
-      // Swap content
-      node.querySelector('.backend-icon').innerHTML = product.icon;
-      node.querySelector('.backend-text h3').textContent = product.name;
-      node.querySelector('.backend-text p').textContent = product.desc;
-
-      // Rebuild spec tags
-      const tagsEl = document.getElementById(product.tagsId);
-      tagsEl.innerHTML = product.tags
-        .map(t => `<span class="spec-tag">${t}</span>`)
-        .join('');
-      // Keep tags visible if they were shown
-      tagsEl.classList.add('show');
-
-      node.classList.remove('swapping');
-    }, 420);
+    later(() => { setNode(key, c); node.classList.remove('swapping'); }, 420);
   }, delay);
 }
+
+// ── Context panel (below the orb, scenarios 2 & 3) ──────
+const PANELS = {
+  2: {
+    title: 'One contextual model', join: '→', note: '',
+    chips: [
+      { t: 'Filler 2',    s: 'Asset · EAM',               src: ['custom'] },
+      { t: 'Job 4471',    s: 'Order · MES',               src: ['opcua'] },
+      { t: 'Fill weight', s: 'Values · Historian + MQTT', src: ['mock', 'mqtt'] },
+    ],
+  },
+  3: {
+    title: "The customer's view", join: '+', note: 'Shared data only · no per-partner integration',
+    chips: [
+      { t: 'Inventory', s: 'Supplier A', src: ['mqtt'] },
+      { t: 'Quality',   s: 'Supplier B', src: ['mock'] },
+      { t: 'Capacity',  s: 'Supplier C', src: ['opcua'] },
+    ],
+  },
+};
+
+function renderPanel(n, allOn) {
+  const p = PANELS[n], on = allOn ? ' on' : '';
+  document.getElementById('ctx-title').textContent = p.title;
+  document.getElementById('ctx-note').textContent  = p.note;
+  document.getElementById('ctx-chain').innerHTML = p.chips.map((c, i) =>
+    (i ? `<span class="ctx-link${on}" id="ctx-link-${i}">${p.join}</span>` : '') +
+    `<div class="ctx-chip${on}" id="ctx-chip-${i}"><b>${c.t}</b><span>${c.s}</span></div>`
+  ).join('');
+}
+
+// Reveal chips one by one, glowing the source node(s) each one comes from
+function revealPanel(n, start, gap) {
+  const chips = PANELS[n].chips;
+  chips.forEach((c, i) => later(() => {
+    clearRouted();
+    document.getElementById(`ctx-chip-${i}`).classList.add('on');
+    if (i) document.getElementById(`ctx-link-${i}`).classList.add('on');
+    c.src.forEach(k => document.getElementById(`b-${k}`).classList.add('routed'));
+  }, start + i * gap));
+  later(() => { clearRouted(); fireRipple(); }, start + chips.length * gap + 300);
+}
+
+function clearRouted() {
+  document.querySelectorAll('.routed').forEach(el => el.classList.remove('routed'));
+}
+
+function setScene(n) {
+  const el = document.getElementById('scene-label');
+  if (!n) { el.classList.remove('show'); return; }
+  if (el.textContent === SCENES[n] && el.classList.contains('show')) return;
+  el.classList.remove('show');
+  later(() => { el.textContent = SCENES[n]; el.classList.add('show'); }, 300);
+}
+
+const ALL_ROUTES = ['explore','query','history','subscribe','update'];
 
 const STEPS = [
   () => {},  // 0: orb only
@@ -856,23 +1140,17 @@ const STEPS = [
     document.getElementById('label-backends').style.opacity = '1';
     const bKeys = ['b-mqtt','b-mock','b-opcua','b-custom'];
     bKeys.forEach((id,i) =>
-      setTimeout(() => document.getElementById(id).classList.add('visible'), i*150));
+      later(() => document.getElementById(id).classList.add('visible'), i*150));
 
     // Lines follow after nodes are in
     const lineStart = bKeys.length * 150 + 150;
-    Object.keys(backendGroups).forEach((b,i) => setTimeout(() => {
+    Object.keys(backendGroups).forEach((b,i) => later(() => {
       backendGroups[b].style.opacity = '1';
       document.getElementById(`b-${b}`).classList.add('lit');
     }, lineStart + i*120));
 
     // Orb ripple after last line arrives
-    const rippleAt = lineStart + Object.keys(backendGroups).length * 120 + 250;
-    setTimeout(() => {
-      const r = document.getElementById('orb-ripple');
-      r.classList.remove('fire');
-      void r.offsetWidth;  // restart animation
-      r.classList.add('fire');
-    }, rippleAt);
+    later(fireRipple, lineStart + Object.keys(backendGroups).length * 120 + 250);
 
     showCaption(CAPTIONS[1], 400);
   },
@@ -881,11 +1159,11 @@ const STEPS = [
     document.getElementById('label-methods').style.opacity = '1';
     const mIds = ['m-explore','m-query','m-history','m-subscribe','m-update'];
     mIds.forEach((id,i) =>
-      setTimeout(() => document.getElementById(id).classList.add('visible'), i*130));
+      later(() => document.getElementById(id).classList.add('visible'), i*130));
 
     // Lines follow after nodes are in
     const lineStart = mIds.length * 130 + 150;
-    Object.keys(methodGroups).forEach((m,i) => setTimeout(() => {
+    Object.keys(methodGroups).forEach((m,i) => later(() => {
       methodGroups[m].style.opacity = '1';
       document.getElementById(`m-${m}`).classList.add('lit');
     }, lineStart + i*110));
@@ -894,6 +1172,8 @@ const STEPS = [
   },
 
   () => {    // 3: MQTT-only scenario — dim everything except MQTT and its covered methods
+    setScene(1);
+
     // Dim non-MQTT backend nodes
     ['mock','opcua','custom'].forEach(b =>
       document.getElementById(`b-${b}`).classList.add('dimmed'));
@@ -916,8 +1196,8 @@ const STEPS = [
     document.getElementById('tags-mqtt').classList.add('show');
 
     // Bright routing beams for the two methods MQTT covers
-    setTimeout(() => { routeGroups['subscribe'].style.opacity = '1'; }, 500);
-    setTimeout(() => { routeGroups['update'].style.opacity = '1'; }, 900);
+    later(() => { routeGroups['subscribe'].style.opacity = '1'; }, 500);
+    later(() => { routeGroups['update'].style.opacity = '1'; }, 900);
 
     showCaption(CAPTIONS[3], 300);
   },
@@ -928,16 +1208,16 @@ const STEPS = [
     backendGroups['mock'].style.opacity = '1';
 
     // Show At Rest Data spec tags
-    setTimeout(() => document.getElementById('tags-mock').classList.add('show'), 400);
+    later(() => document.getElementById('tags-mock').classList.add('show'), 400);
 
     // Un-dim History and restore its line
-    setTimeout(() => {
+    later(() => {
       document.getElementById('m-history').classList.remove('dimmed');
       methodGroups['history'].style.opacity = '1';
     }, 700);
 
     // Routing beam: At Rest Data → orb → History, with routed glow on both ends
-    setTimeout(() => {
+    later(() => {
       routeGroups['history'].style.opacity = '1';
       document.getElementById('b-mock').classList.add('routed');
       document.getElementById('m-history').classList.add('routed');
@@ -951,7 +1231,7 @@ const STEPS = [
     // ── Sub-step A: OPC UA → CESMII Profiles ──────────────
     const opcuaNode = document.getElementById('b-opcua');
     opcuaNode.classList.add('swapping');
-    setTimeout(() => {
+    later(() => {
       opcuaNode.querySelector('.backend-icon').innerHTML       = STEP5_NODES.opcua.icon;
       opcuaNode.querySelector('.backend-text h3').textContent = STEP5_NODES.opcua.name;
       opcuaNode.querySelector('.backend-text p').textContent  = STEP5_NODES.opcua.desc;
@@ -961,25 +1241,25 @@ const STEPS = [
     }, 420);
 
     // Explore method un-dims
-    setTimeout(() => {
+    later(() => {
       document.getElementById('m-explore').classList.remove('dimmed');
       methodGroups['explore'].style.opacity = '1';
     }, 800);
 
     // Routing beam + routed glow
-    setTimeout(() => {
+    later(() => {
       routeGroups['explore'].style.opacity = '1';
       opcuaNode.classList.add('routed');
       document.getElementById('m-explore').classList.add('routed');
     }, 1200);
 
-    setTimeout(() => document.getElementById('tags-opcua').classList.add('show'), 1500);
+    later(() => document.getElementById('tags-opcua').classList.add('show'), 1500);
 
     // ── Sub-step B: Your Platform → Streaming Adapter ──────
     const customNode = document.getElementById('b-custom');
-    setTimeout(() => {
+    later(() => {
       customNode.classList.add('swapping');
-      setTimeout(() => {
+      later(() => {
         customNode.querySelector('.backend-icon').innerHTML       = STEP5_NODES.custom.icon;
         customNode.querySelector('.backend-text h3').textContent = STEP5_NODES.custom.name;
         customNode.querySelector('.backend-text p').textContent  = STEP5_NODES.custom.desc;
@@ -990,63 +1270,110 @@ const STEPS = [
     }, 2200);
 
     // Query method un-dims
-    setTimeout(() => {
+    later(() => {
       document.getElementById('m-query').classList.remove('dimmed');
       methodGroups['query'].style.opacity = '1';
     }, 3000);
 
     // Routing beam + routed glow
-    setTimeout(() => {
+    later(() => {
       routeGroups['query'].style.opacity = '1';
       customNode.classList.add('routed');
       document.getElementById('m-query').classList.add('routed');
     }, 3400);
 
     // Ripple once all sources are lit
-    setTimeout(fireRipple, 3600);
+    later(fireRipple, 3600);
 
-    setTimeout(() => document.getElementById('tags-custom').classList.add('show'), 3700);
+    later(() => document.getElementById('tags-custom').classList.add('show'), 3700);
 
     showCaption(CAPTIONS[5], 300);
   },
 
-  () => {    // 6: swap all sources for real proprietary products
-    // Clear all routed state from compose step
-    ['b-mock','b-opcua','b-custom'].forEach(id =>
-      document.getElementById(id).classList.remove('routed'));
-    ['m-explore','m-query','m-history'].forEach(id =>
-      document.getElementById(id).classList.remove('routed'));
+  () => {    // 6: Scenario 2 — same site, different systems, linked into one model
+    setScene(2);
+    clearRouted();
+    ALL_ROUTES.forEach(m => { routeGroups[m].style.opacity = '0'; });
 
-    // Hide all routing beams
-    ['subscribe','update','history','explore','query'].forEach(m => {
-      routeGroups[m].style.opacity = '0';
-    });
+    // MQTT stays (hybrid); the other three become the systems a real site runs
+    swapNode('mock',   SCENE2_NODES.mock,   200);
+    swapNode('opcua',  SCENE2_NODES.opcua,  450);
+    swapNode('custom', SCENE2_NODES.custom, 700);
 
-    // Show spec tags on any backends that don't have them yet
-    ['mqtt','mock','opcua','custom'].forEach(b =>
-      document.getElementById(`tags-${b}`).classList.add('show'));
-
-    // Stagger the swap animations
-    PRODUCTS.forEach((product, i) => swapBackend(product, i * 350 + 200));
-
-    // Show callout, then ripple once and repeat every 15 s while slide is shown
-    setTimeout(() => {
-      document.getElementById('compose-callout').querySelector('h4').textContent =
-        '✓ In development now!';
-      document.getElementById('compose-callout').querySelector('p').textContent =
-        'Leading industrial platforms are implementing i3X — compose your own systems';
-      document.getElementById('compose-callout').classList.add('show');
-      setTimeout(fireRipple, 600);
-      pulseInterval = setInterval(fireRipple, 15000);
-    }, PRODUCTS.length * 350 + 700);
+    later(() => {
+      renderPanel(2, false);
+      document.getElementById('context-panel').classList.add('show');
+    }, 1300);
+    revealPanel(2, 1700, 900);
 
     showCaption(CAPTIONS[6], 300);
+  },
+
+  () => {    // 7: Scenario 3 — suppliers share selected subsets across a partner boundary
+    setScene(3);
+    clearRouted();
+    document.getElementById('context-panel').classList.remove('show');
+    document.getElementById('label-backends').textContent = 'Partners';
+
+    // Three partners; the fourth slot leaves
+    const custom = document.getElementById('b-custom');
+    custom.classList.remove('visible', 'lit');
+    backendGroups['custom'].style.opacity = '0';
+
+    swapNode('mqtt',  SCENE3_NODES.mqtt,  200);
+    swapNode('mock',  SCENE3_NODES.mock,  450);
+    swapNode('opcua', SCENE3_NODES.opcua, 700);
+
+    later(() => document.getElementById('partner-boundary').classList.add('show'), 900);
+
+    // Shared contracts appear; data now flows out of the contract, not the supplier
+    CONTRACT_KEYS.forEach((k, i) => later(() =>
+      document.getElementById(`c-${k}`).classList.add('show'), 1150 + i * 150));
+    later(() => CONTRACT_KEYS.forEach(k => {
+      backendGroups[k].style.opacity  = '0';
+      contractGroups[k].style.opacity = '1';
+    }), 1600);
+
+    // Trusted Partner appears; everything bound for the methods now passes through it
+    later(() => document.getElementById('trusted-partner').classList.add('show'), 1900);
+    later(() => {
+      Object.values(methodGroups).forEach(g => g.style.opacity = '0');
+      Object.values(trustGroups).forEach(g => g.style.opacity = '1');
+    }, 2200);
+
+    // Read-only across the boundary: Update dims
+    later(() => {
+      document.getElementById('m-update').classList.add('dimmed');
+      methodGroups['update'].style.opacity = '0.04';
+    }, 1300);
+
+    later(() => {
+      renderPanel(3, false);
+      document.getElementById('context-panel').classList.add('show');
+    }, 2600);
+    revealPanel(3, 2900, 800);
+
+    showCaption(CAPTIONS[7], 300);
+  },
+
+  () => {    // 8: status callout
+    setScene(null);
+    document.getElementById('context-panel').classList.remove('show');
+    later(() => {
+      document.getElementById('compose-callout').classList.add('show');
+      later(fireRipple, 600);
+    }, 500);
+    showCaption(CAPTIONS[8], 300);
+  },
+
+  () => {    // 9: finale — everything fades except the orb, which grows; CTA appears
+    document.body.classList.add('finale');
+    later(fireRipple, 1600);
   },
 ];
 
 // ── UI helpers ───────────────────────────────────────────
 
-let pulseInterval = null;
 
 function fireRipple() {
   const r = document.getElementById('orb-ripple');
@@ -1055,13 +1382,18 @@ function fireRipple() {
   r.classList.add('fire');
 }
 
+// Captions stay on screen until the next step replaces them
 function showCaption(text, delay) {
   const el = document.getElementById('step-caption');
-  setTimeout(() => { el.textContent = text; el.classList.add('show'); }, delay);
-  setTimeout(() => el.classList.remove('show'), delay + 2800);
+  el.classList.remove('show');
+  later(() => {
+    // keep the brand casing inside the uppercase caption
+    el.innerHTML = text.replace(/i3X/g, '<span style="text-transform:none">i3X</span>');
+    if (text) el.classList.add('show');
+  }, delay);
 }
 
-// Store original backend content at load time so step 5 (product swap) can be undone
+// Store original backend content at load time so swaps can be undone
 const originalBackends = {};
 ['mqtt','mock','opcua','custom'].forEach(id => {
   const node = document.getElementById(`b-${id}`);
@@ -1093,6 +1425,7 @@ const UNDO = [
   },
 
   () => {  // undo step 3 (MQTT-only) → back to step 2
+    setScene(null);
     ['mock','opcua','custom'].forEach(b => {
       document.getElementById(`b-${b}`).classList.remove('dimmed');
       backendGroups[b].style.opacity = '1';
@@ -1127,12 +1460,8 @@ const UNDO = [
     methodGroups['explore'].style.opacity = '0.04';
     document.getElementById('tags-opcua').classList.remove('show');
     opcuaNode.classList.add('swapping');
-    setTimeout(() => {
-      const orig = originalBackends['opcua'];
-      opcuaNode.querySelector('.backend-icon').innerHTML      = orig.icon;
-      opcuaNode.querySelector('.backend-text h3').textContent = orig.title;
-      opcuaNode.querySelector('.backend-text p').textContent  = orig.desc;
-      opcuaNode.querySelector('.spec-tags').innerHTML         = orig.tagsHTML;
+    later(() => {
+      setNode('opcua', originalContent('opcua'));
       opcuaNode.classList.remove('swapping');
       opcuaNode.classList.add('dimmed');
       backendGroups['opcua'].style.opacity = '0.04';
@@ -1147,46 +1476,61 @@ const UNDO = [
     methodGroups['query'].style.opacity = '0.04';
     document.getElementById('tags-custom').classList.remove('show');
     customNode.classList.add('swapping');
-    setTimeout(() => {
-      const orig = originalBackends['custom'];
-      customNode.querySelector('.backend-icon').innerHTML      = orig.icon;
-      customNode.querySelector('.backend-text h3').textContent = orig.title;
-      customNode.querySelector('.backend-text p').textContent  = orig.desc;
-      customNode.querySelector('.spec-tags').innerHTML         = orig.tagsHTML;
+    later(() => {
+      setNode('custom', originalContent('custom'));
       customNode.classList.remove('swapping');
       customNode.classList.add('dimmed');
       backendGroups['custom'].style.opacity = '0.04';
     }, 420);
   },
 
-  () => {  // undo step 6 (product swap) → back to step 5 (compose state)
-    clearInterval(pulseInterval);
-    pulseInterval = null;
-    document.getElementById('compose-callout').classList.remove('show');
-    // Restore all backends: mqtt/mock get original content; opcua/custom get step-5 names
-    ['mqtt','mock','opcua','custom'].forEach(id => {
-      const node = document.getElementById(`b-${id}`);
-      node.classList.add('swapping');
-      setTimeout(() => {
-        const orig = originalBackends[id];
-        const s5 = STEP5_NODES[id];
-        node.querySelector('.backend-icon').innerHTML      = (s5 && s5.icon) ? s5.icon : orig.icon;
-        node.querySelector('.backend-text h3').textContent = s5 ? s5.name : orig.title;
-        node.querySelector('.backend-text p').textContent  = s5 ? s5.desc : orig.desc;
-        node.querySelector('.spec-tags').innerHTML         = orig.tagsHTML;
-        node.classList.remove('swapping');
-      }, 420);
-    });
-    // Re-apply step 5 state: routing beams, routed glows, spec tags
-    setTimeout(() => {
-      ['explore','query','history'].forEach(m => { routeGroups[m].style.opacity = '1'; });
-      ['b-mock','b-opcua','b-custom'].forEach(id =>
+  () => {  // undo step 6 (scenario 2) → back to step 5 (compose state)
+    setScene(1);
+    clearRouted();
+    document.getElementById('context-panel').classList.remove('show');
+    ['mock','opcua','custom'].forEach(k => swapNode(k, step5Content(k), 0));
+    later(() => {
+      ALL_ROUTES.forEach(m => { routeGroups[m].style.opacity = '1'; });
+      ['b-mock','b-opcua','b-custom','m-explore','m-query','m-history'].forEach(id =>
         document.getElementById(id).classList.add('routed'));
-      ['m-explore','m-query','m-history'].forEach(id =>
-        document.getElementById(id).classList.add('routed'));
-      ['mqtt','mock','opcua','custom'].forEach(b =>
-        document.getElementById(`tags-${b}`).classList.add('show'));
     }, 500);
+  },
+
+  () => {  // undo step 7 (scenario 3) → back to step 6 (scenario 2)
+    setScene(2);
+    clearRouted();
+    document.getElementById('partner-boundary').classList.remove('show');
+    CONTRACT_KEYS.forEach(k => {
+      document.getElementById(`c-${k}`).classList.remove('show');
+      contractGroups[k].style.opacity = '0';
+      backendGroups[k].style.opacity  = '1';
+    });
+    document.getElementById('trusted-partner').classList.remove('show');
+    Object.values(trustGroups).forEach(g => g.style.opacity = '0');
+    Object.values(methodGroups).forEach(g => g.style.opacity = '1');
+    document.getElementById('label-backends').textContent = 'Data Sources';
+    document.getElementById('m-update').classList.remove('dimmed');
+    methodGroups['update'].style.opacity = '1';
+
+    swapNode('mqtt',  originalContent('mqtt'), 0);
+    swapNode('mock',  SCENE2_NODES.mock,  0);
+    swapNode('opcua', SCENE2_NODES.opcua, 0);
+    setNode('custom', SCENE2_NODES.custom);
+    document.getElementById('b-custom').classList.add('visible', 'lit');
+    backendGroups['custom'].style.opacity = '1';
+
+    renderPanel(2, true);
+    document.getElementById('context-panel').classList.add('show');
+  },
+
+  () => {  // undo step 8 (close) → back to step 7
+    document.getElementById('compose-callout').classList.remove('show');
+    setScene(3);
+    document.getElementById('context-panel').classList.add('show');
+  },
+
+  () => {  // undo step 9 (finale) → back to step 8
+    document.body.classList.remove('finale');
   },
 ];
 
@@ -1215,18 +1559,22 @@ function updateDots() {
   const atStart = currentStep === 0;
   const atEnd   = currentStep === TOTAL - 1;
   document.getElementById('step-hint').textContent =
-    atEnd   ? '← Back · Space · Click to Restart' :
+    atEnd   ? '← Back' :
     atStart ? 'Space · Click · → to Advance'       :
               '← Back · Space · Click · → Forward';
 }
 
 function advance() {
+  flushPending();
   if (currentStep < TOTAL - 1) { currentStep++; STEPS[currentStep](); updateDots(); }
-  else location.reload();
 }
 
 function retreat() {
-  if (currentStep > 0) { UNDO[currentStep](); currentStep--; updateDots(); }
+  flushPending();
+  if (currentStep > 0) {
+    UNDO[currentStep](); currentStep--; updateDots();
+    showCaption(CAPTIONS[currentStep], 300);
+  }
 }
 
 document.addEventListener('keydown', e => {
@@ -1241,6 +1589,7 @@ document.addEventListener('touchstart', e => {
   _ty = e.touches[0].clientY;
 }, { passive: true });
 document.addEventListener('touchend', e => {
+  if (e.target.closest && e.target.closest('a, button')) return;  // let link/button taps through
   _lastTouch = Date.now();
   const dx = e.changedTouches[0].clientX - _tx;
   const dy = e.changedTouches[0].clientY - _ty;
@@ -1253,8 +1602,9 @@ document.addEventListener('touchend', e => {
 }, { passive: false });
 
 // Click (mouse/trackpad); ignore if a touch event just fired
-document.addEventListener('click', () => {
+document.addEventListener('click', e => {
   if (Date.now() - _lastTouch < 500) return;
+  if (e.target.closest('a, button')) return;
   advance();
 });
 
@@ -1264,24 +1614,28 @@ document.addEventListener('click', () => {
 // (no transition) so the lines snap to their correct positions.
 function rebuildSVG() {
   const snap = obj => { const s = {}; Object.keys(obj).forEach(k => s[k] = obj[k].style.opacity); return s; };
-  const bS = snap(backendGroups), mS = snap(methodGroups), rS = snap(routeGroups);
+  const bS = snap(backendGroups), mS = snap(methodGroups), rS = snap(routeGroups), cS = snap(contractGroups), tS = snap(trustGroups);
 
   buildSVG();
   buildRouteHighlights();
 
   // Disable transitions so the restore is instant (no fade-from-zero)
-  [...Object.values(backendGroups), ...Object.values(methodGroups), ...Object.values(routeGroups)]
+  [...Object.values(backendGroups), ...Object.values(methodGroups), ...Object.values(routeGroups), ...Object.values(contractGroups), ...Object.values(trustGroups)]
     .forEach(g => g.style.transition = 'none');
 
   Object.keys(backendGroups).forEach(k => backendGroups[k].style.opacity = bS[k] || '0');
   Object.keys(methodGroups).forEach(k =>  methodGroups[k].style.opacity  = mS[k] || '0');
   Object.keys(routeGroups).forEach(k =>   routeGroups[k].style.opacity   = rS[k] || '0');
+  Object.keys(contractGroups).forEach(k => contractGroups[k].style.opacity = cS[k] || '0');
+  Object.keys(trustGroups).forEach(k =>    trustGroups[k].style.opacity    = tS[k] || '0');
 
   // Re-enable transitions after the browser has committed the snap
   requestAnimationFrame(() => {
     Object.values(backendGroups).forEach(g => g.style.transition = 'opacity 1s ease');
     Object.values(methodGroups).forEach(g =>  g.style.transition = 'opacity 1s ease');
     Object.values(routeGroups).forEach(g =>   g.style.transition = 'opacity 0.7s ease');
+    Object.values(contractGroups).forEach(g => g.style.transition = 'opacity 1s ease');
+    Object.values(trustGroups).forEach(g =>    g.style.transition = 'opacity 1s ease');
   });
 }
 
@@ -1294,6 +1648,24 @@ window.addEventListener('resize', () => {
 buildSVG();
 buildRouteHighlights();
 buildDots();
+
+// Shared-contract (SM Profile) icons beside Supplier A/B/C in scenario 3
+const CONTRACT_SVG = `<svg viewBox="0 0 26 34" aria-hidden="true">
+  <path d="M2 1 H18 L25 8 V33 H2 Z" fill="rgba(2,187,238,0.16)" stroke="#bfefff" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M18 1 V8 H25" fill="none" stroke="#bfefff" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M6 14 H21 M6 19 H21 M6 24 H15" stroke="#22ddff" stroke-width="1.6" stroke-linecap="round"/>
+</svg>`;
+const CONTRACT_KEYS = ['mqtt','mock','opcua'];
+CONTRACT_KEYS.forEach((k, i) => {
+  const el = document.createElement('div');
+  el.className = 'contract';
+  el.id = `c-${k}`;
+  el.style.top = ['23.5vh','40.5vh','57.5vh'][i];  // backend node centres
+  el.innerHTML = CONTRACT_SVG + '<span>Shared<br>Contract</span>';
+  document.getElementById('app').appendChild(el);
+});
+
+document.getElementById('start-over').addEventListener('click', () => location.reload());
 
 // Register service worker for PWA installability
 if ('serviceWorker' in navigator) {
